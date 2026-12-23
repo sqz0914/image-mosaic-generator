@@ -13,13 +13,7 @@ short_description: Rebuild any image out of tiles, in about a millisecond.
 # Image Mosaic Generator
 
 This app divides an image into a grid, matches every grid cell to the closest tile, and
-rebuilds the image out of tiles. It is the Lab 1 mosaic generator, profiled, optimized
-and refactored into a package in Lab 8. On a 512×512 image with a 32×32 grid, it is
-**31.5× faster** than my Lab 1 baseline and makes the same mosaic.
-
-**▶ Live demo:** <https://huggingface.co/spaces/sqz0914/mosaic-generator>
-
-The Space sleeps when nobody uses it, so the first visit can take about half a minute.
+rebuilds the image out of tiles.
 
 ## Contents
 
@@ -35,7 +29,7 @@ The Space sleeps when nobody uses it, so the first visit can take about half a m
 You need **Python 3.12 or newer**, because `numpy==2.5.3` requires it.
 
 ```bash
-cd mosaic-generator
+cd image-mosaic-generator
 python -m venv .venv
 
 # Windows
@@ -143,9 +137,9 @@ mosaic-generator/
 │   ├── metrics.py              # similarity metrics (MSE, SSIM)
 │   ├── config.py               # configuration constants
 │   └── utils.py                # input validation, timing and memory helpers
-├── baseline/                   # Lab 1 code, unchanged, used only by the notebook
+├── baseline/                   # Unoptimized code, unchanged, used only by the notebook
 ├── app.py                      # Gradio web app
-├── profiling_analysis.ipynb    # Lab 8 Parts 1 and 2: profiling and optimization
+├── profiling_analysis.ipynb    # Profiling and optimization
 ├── tests/test_mosaic.py        # unit tests
 ├── assets/                     # sample test images
 ├── results/                    # charts and tables saved by the notebook
@@ -153,14 +147,13 @@ mosaic-generator/
 └── pytest.ini
 ```
 
-`baseline/` is my Lab 1 code. The notebook needs it to time and profile the baseline.
+`baseline/` is the unoptimized code. The notebook needs it to time and profile the baseline.
 The app and the package do not use it.
 
 ## Performance
 
-I measured the full mosaic generation on the three required configurations. The
-baseline is my Lab 1 loop version (`baseline/core.py`, `build_mosaic_loop`), because my
-Lab 1 code was already vectorized. All times are the mean of 5 runs (50 for the optimized
+The full mosaic generation are measured on the three required configurations. The
+baseline is the loop version (`baseline/core.py`, `build_mosaic_loop`), because the code was already vectorized. All times are the mean of 5 runs (50 for the optimized
 version). The full analysis is in `profiling_analysis.ipynb`.
 
 | Configuration | Baseline loop | Lab 1 vectorized | Optimized | Speedup vs baseline | Speedup vs Lab 1 vectorized |
@@ -172,10 +165,10 @@ version). The full analysis is in `profiling_analysis.ipynb`.
 ![Execution time](results/execution_time_bars.png)
 ![Speedup](results/speedup_bars.png)
 
-### What I optimized
+### Optimization
 
 The profilers showed that almost all of the baseline's time was spent in four parts of
-its Python loops. Each optimization below fixes one of them, or a slow part that I found
+its Python loops. Each optimization below fixes one of them, or a slow part that was found
 after the first fixes.
 
 | # | Optimization | Problem it fixes |
